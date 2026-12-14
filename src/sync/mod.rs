@@ -101,7 +101,7 @@ pub async fn run_sync_team(
                 mailgun::run(token, &private_key, &team_api, dry_run).await?;
             }
             "zulip" => {
-                let username = get_env("ZULIP_USERNAME")?;
+                let username = get_env("ZULIP_EMAIL")?;
                 let token = SecretString::from(get_env("ZULIP_API_TOKEN")?);
                 let sync = SyncZulip::new(username, token, &team_api, dry_run).await?;
                 let diff = sync.diff_all().await?;

@@ -130,6 +130,13 @@ async fn find_team_members(
         .filter(|team| team.name != "alumni" && team.name != "all" && team.name != "leads")
         .collect::<Vec<_>>();
 
+    if team_teams.is_empty() {
+        return Err(anyhow::anyhow!(format!(
+            "No teams found for '{}'",
+            filter.name.unwrap_or_default()
+        )));
+    }
+
     let mut team_members = HashSet::new();
     for team in team_teams {
         team_members.extend(team.members.iter().map(|m| (m.github.clone(), m.github_id)));
@@ -166,7 +173,7 @@ async fn print_results(
             && info.github_comment_age_days().unwrap_or(NEVER) > cutoff_days
             && info.github_commit_age_days().unwrap_or(NEVER) > cutoff_days
     });
-    eprintln!("Inactive users: {}", users.len());
+    println!("Inactive users: {}", users.len());
 
     users.sort_by_key(|(_, info)| {
         // Sort by the largest minimum of these durations
@@ -231,9 +238,9 @@ async fn print_results(
                 .map(|s| format!("{s} days ago"))
                 .unwrap_or_else(|| "never".to_string()),
             if user.zulip_id.is_none() {
-                " (no Zulip account)"
+                " (no Zulip account)".to_string()
             } else {
-                ""
+                format!(" (id = {})", user.zulip_id.unwrap())
             },
             person_to_teams
                 .get(&user.username)

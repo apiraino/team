@@ -1,7 +1,7 @@
 use crate::sync::utils::ResponseExt;
-use anyhow::{Context, Error, bail};
-use base64::Engine;
+use anyhow::{bail, Context, Error};
 use base64::prelude::BASE64_STANDARD;
+use base64::Engine;
 use jiff::{SignedDuration, Timestamp};
 use reqwest::header::{self, HeaderValue};
 use reqwest::{Client, ClientBuilder, RequestBuilder};
@@ -10,7 +10,6 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 static API_BASE: &str = "https://api.github.com/";
-static TOKEN_VAR: &str = "GITHUB_TOKEN";
 
 #[derive(serde::Deserialize)]
 pub(crate) struct User {
@@ -49,7 +48,7 @@ impl GitHubApi {
                 .user_agent(crate::USER_AGENT)
                 .build()
                 .unwrap(),
-            token: std::env::var(TOKEN_VAR).ok(),
+            token: std::env::var("GITHUB_TOKEN").ok(),
         }
     }
 
@@ -107,7 +106,7 @@ impl GitHubApi {
 
     pub(crate) fn require_auth(&self) -> Result<(), Error> {
         if self.token.is_none() {
-            bail!("missing environment variable {}", TOKEN_VAR);
+            bail!("missing environment variable GITHUB_TOKEN");
         }
         Ok(())
     }

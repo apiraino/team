@@ -1,15 +1,13 @@
 use std::collections::HashMap;
 
 use crate::sync::utils::ResponseExt;
-use anyhow::{Error, bail};
+use anyhow::{bail, Error};
 use jiff::Timestamp;
 use reqwest::{Client, ClientBuilder, Response};
 use reqwest::{Method, StatusCode};
 use serde::Deserialize;
 
 const ZULIP_BASE_URL: &str = "https://rust-lang.zulipchat.com/api/v1";
-static TOKEN_VAR: &str = "ZULIP_TOKEN";
-static USER_VAR: &str = "ZULIP_USER";
 
 /// Access to the Zulip API
 #[derive(Clone)]
@@ -21,8 +19,8 @@ pub(crate) struct ZulipApi {
 impl ZulipApi {
     /// Create a new `ZulipApi` instance
     pub(crate) fn new() -> Self {
-        let username = std::env::var(USER_VAR).ok();
-        let token = std::env::var(TOKEN_VAR).ok();
+        let username = std::env::var("ZULIP_EMAIL").ok();
+        let token = std::env::var("ZULIP_API_TOKEN").ok();
         let auth = match (username, token) {
             (Some(u), Some(t)) => Some((u, t)),
             _ => None,
@@ -38,7 +36,7 @@ impl ZulipApi {
 
     pub(crate) fn require_auth(&self) -> Result<(), Error> {
         if self.auth.is_none() {
-            bail!("missing {USER_VAR} and/or {TOKEN_VAR} environment variables");
+            bail!("missing ZULIP_EMAIL and/or ZULIP_API_TOKEN environment variables");
         }
         Ok(())
     }
@@ -82,10 +80,16 @@ impl ZulipApi {
         user: u64,
         n: u64,
     ) -> anyhow::Result<Vec<MessageInfo>> {
-        let query = serde_json::json!([{
+        let query = serde_json::json!([
+          {
             "operator": "sender",
             "operand": user
-        }])
+          },
+          {
+            "operator": "channels",
+            "operand": "public"
+          }
+        ])
         .to_string();
 
         #[derive(serde::Deserialize)]

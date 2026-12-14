@@ -2,3 +2,4 @@
 **/*.rs.bk
 /tests/static-api/_output
 /build
+.user-cache/

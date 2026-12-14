@@ -173,7 +173,7 @@ enum RootOpts {
     /// - GITHUB_TOKEN          Authentication token with GitHub
     /// - MAILGUN_API_TOKEN     Authentication token with Mailgun
     /// - EMAIL_PRIVATE_KEY     Key used to decrypt encrypted emails in the team repo
-    /// - ZULIP_USERNAME        Username of the Zulip bot
+    /// - ZULIP_EMAIL        Username of the Zulip bot
     /// - ZULIP_API_TOKEN       Authentication token of the Zulip bot
     #[clap(verbatim_doc_comment)]
     Sync(SyncOpts),
@@ -391,7 +391,7 @@ async fn run() -> Result<(), Error> {
             println!("-- {} --", person.name());
             println!();
 
-            println!("github: @{}", person.github());
+            println!("github: https://github.com/{}", person.github());
             if let Some(zulip_id) = person.zulip_id() {
                 let zulip = ZulipApi::new();
                 match zulip.require_auth() {
